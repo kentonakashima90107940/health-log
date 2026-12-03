@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2f6f5e">
+  <title>体調記録</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <nav class="tabs">
+      <button class="tab active" data-view="supp">サプリ</button>
+      <button class="tab" data-view="gauze">ガーゼ</button>
+      <button class="tab" data-view="log">記録</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- サプリ・栄養ドリンク入力 -->
+    <section id="view-supp" class="view active">
+      <div id="quick" class="quick"></div>
+      <form id="form-supp" autocomplete="off">
+        <label>品名
+          <input id="s-name" list="names" required placeholder="例：ビタミンC">
+          <datalist id="names"></datalist>
+        </label>
+        <div class="row">
+          <label class="grow">量
+            <input id="s-amount" type="number" inputmode="decimal" step="any" min="0" value="1" required>
+          </label>
+          <label class="grow">単位
+            <select id="s-unit">
+              <option>本</option><option>錠</option><option>粒</option><option>包</option>
+              <option>ml</option><option>mg</option><option>g</option>
+            </select>
+          </label>
+        </div>
+        <label>日時
+          <input id="s-at" type="datetime-local" required>
+        </label>
+        <button type="submit" class="primary">記録する</button>
+      </form>
+    </section>
+
+    <!-- ガーゼ交換入力 -->
+    <section id="view-gauze" class="view">
+      <form id="form-gauze" autocomplete="off">
+        <fieldset>
+          <legend>傷口の状況（複数可）</legend>
+          <div id="conds" class="chips"></div>
+        </fieldset>
+        <label>メモ（任意）
+          <textarea id="g-memo" rows="2" placeholder="気になったこと"></textarea>
+        </label>
+        <label>日時
+          <input id="g-at" type="datetime-local" required>
+        </label>
+        <button type="submit" class="primary">ガーゼ交換を記録</button>
+      </form>
+    </section>
+
+    <!-- 記録一覧 -->
+    <section id="view-log" class="view">
+      <div id="log"></div>
+      <details class="data">
+        <summary>データ管理</summary>
+        <button id="btn-csv">CSVで書き出す</button>
+        <button id="btn-backup">バックアップ（JSON）</button>
+        <label class="file-btn">バックアップから復元
+          <input id="file-restore" type="file" accept="application/json,.json" hidden>
+        </label>
+      </details>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>

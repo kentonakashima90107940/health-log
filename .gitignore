@@ -1,0 +1,5 @@
+# Claude Code の個人設定（公開しない）
+.claude/settings.local.json
+# Google ドライブ / Windows が作るファイル
+desktop.ini
+Thumbs.db
