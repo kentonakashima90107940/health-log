@@ -65,6 +65,18 @@ legend { font-size: 14px; color: var(--sub); margin-bottom: 8px; }
 }
 .chips button.on { background: var(--main); border-color: var(--main); color: #fff; }
 
+.levels:empty { display: none; }
+.levels { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.level-row { display: flex; align-items: center; gap: 10px; }
+.level-row span { min-width: 5.5em; font-size: 15px; }
+.seg { flex: 1; display: flex; border: 1px solid var(--main); border-radius: 10px; overflow: hidden; }
+.seg button {
+  flex: 1; padding: 9px 0; border: 0; border-left: 1px solid var(--main);
+  background: #fff; color: var(--main); font-size: 15px;
+}
+.seg button:first-child { border-left: 0; }
+.seg button.on { background: var(--main); color: #fff; }
+
 .day { background: #fff; border-radius: 12px; margin-bottom: 14px; overflow: hidden; border: 1px solid var(--line); }
 .day h3 { margin: 0; padding: 10px 14px; font-size: 16px; background: var(--main-light); }
 .summary { padding: 8px 14px; font-size: 14px; color: var(--main); border-bottom: 1px solid var(--line); line-height: 1.6; }

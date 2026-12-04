@@ -104,15 +104,42 @@ $('#conds').querySelectorAll('button').forEach((b) => {
       });
     }
     b.classList.toggle('on');
+    syncLevels();
   });
 });
+
+// 「出血」「浸出液」は量（多い・普通・少ない）も記録する
+const LEVELED = ['出血', '浸出液'];
+const LEVELS = ['多い', '普通', '少ない'];
+let levels = {};
+const selectedConds = () => [...$('#conds').querySelectorAll('button.on')].map((b) => b.textContent);
+function syncLevels() {
+  const on = selectedConds();
+  LEVELED.forEach((c) => {
+    if (on.includes(c)) { if (!levels[c]) levels[c] = '普通'; }
+    else delete levels[c];
+  });
+  $('#levels').innerHTML = LEVELED.filter((c) => on.includes(c)).map((c) =>
+    `<div class="level-row"><span>${c}の量</span><div class="seg">` +
+    LEVELS.map((l) => `<button type="button" data-c="${c}" data-l="${l}" class="${levels[c] === l ? 'on' : ''}">${l}</button>`).join('') +
+    '</div></div>').join('');
+  $('#levels').querySelectorAll('button').forEach((b) => {
+    b.addEventListener('click', () => { levels[b.dataset.c] = b.dataset.l; syncLevels(); });
+  });
+}
+// 表示用：「出血（少ない）・赤み」のような文字列
+function condText(r) {
+  return r.conds.map((c) => (r.levels && r.levels[c] ? `${c}（${r.levels[c]}）` : c)).join('・');
+}
+
 $('#form-gauze').addEventListener('submit', (e) => {
   e.preventDefault();
-  const conds = [...$('#conds').querySelectorAll('button.on')].map((b) => b.textContent);
+  const conds = selectedConds();
   const memo = $('#g-memo').value.trim();
-  records.push({ id: newId(), type: 'gauze', at: $('#g-at').value || nowLocal(), conds, memo });
+  records.push({ id: newId(), type: 'gauze', at: $('#g-at').value || nowLocal(), conds, levels: { ...levels }, memo });
   save();
   $('#conds').querySelectorAll('button').forEach((b) => b.classList.remove('on'));
+  syncLevels();
   $('#g-memo').value = '';
   $('#g-at').value = nowLocal();
   toast('ガーゼ交換を記録しました');
@@ -155,7 +182,7 @@ function renderLog() {
       const time = r.at.slice(11, 16);
       const body = r.type === 'supp'
         ? `<span class="tag s">サプリ</span>${esc(r.name)} ${fmtNum(r.amount)}${esc(r.unit)}`
-        : `<span class="tag g">ガーゼ</span>${esc(r.conds.join('・') || '状況未選択')}` +
+        : `<span class="tag g">ガーゼ</span>${esc(condText(r) || '状況未選択')}` +
           (r.memo ? `<span class="memo">${esc(r.memo)}</span>` : '');
       return `<div class="entry"><span class="time">${time}</span><span class="body">${body}</span>` +
         `<button class="del" data-id="${r.id}" aria-label="削除">×</button></div>`;
@@ -193,7 +220,7 @@ $('#btn-csv').addEventListener('click', () => {
     const at = r.at.replace('T', ' ');
     rows.push(r.type === 'supp'
       ? [at, 'サプリ', r.name, r.amount, r.unit, '', '']
-      : [at, 'ガーゼ交換', '', '', '', r.conds.join('・'), r.memo]);
+      : [at, 'ガーゼ交換', '', '', '', condText(r), r.memo]);
   });
   // 先頭のBOMでExcelでも文字化けしない
   download(`体調記録_${today()}.csv`, '﻿' + rows.map((r) => r.map(csvCell).join(',')).join('\r\n'), 'text/csv');
